@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アートフォント工房</title>
+<meta name="claude:search" content="アート的なオリジナルフォントを作るアプリ。水玉・星・ハート・花などの飾りの形で文字を組み立てたり、指やマウスで手書きした線を筆やリボン風に変えたりできます。できたフォントは見本の文章で試してから、パソコンに入れられるOTFファイルとして保存できます。フォントエディタ、フォント作成ツール。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Hachi+Maru+Pop&family=Shippori+Mincho+B1:wght@800&family=Yusei+Magic&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1236);--ink:light-dark(#111522,#eef1ff);
+--blue:light-dark(#1d3bd1,#16257f);--onblue:#fff;--yel:#ffd400;
+--soft:light-dark(#eef1fb,#141d4d);--line:light-dark(#d6dbef,#2a3570);--mute:light-dark(#545b78,#aab3dd)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--blue);color:var(--onblue)}
+header .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+h1{font:400 clamp(30px,5vw,48px)/1.05 "Dela Gothic One",sans-serif;margin:0}
+header p{margin:6px 0 0;opacity:.9}
+.dl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dl label{font-size:14px}
+input,select,button{font:inherit;font-size:16px}
+#fname{width:11em;padding:10px 12px;border-radius:10px;border:2px solid transparent;background:#fff;color:#111}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 14px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.big{background:var(--yel);color:#111;border:0;font-weight:900;padding:10px 20px}
+#msg{flex-basis:100%;font-size:14px;min-height:1.4em}
+main .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){main .wrap{grid-template-columns:minmax(0,1fr)}}
+.stage{border-radius:20px;overflow:hidden;border:2px solid var(--line)}
+#pv{min-height:clamp(260px,42vw,460px);padding:24px;font-size:96px;line-height:1.25;overflow-wrap:anywhere;background:#fff;color:#111;transition:none}
+.pvbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 16px;background:var(--soft)}
+#txt{flex:1 1 220px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.pvbar label{display:flex;gap:6px;align-items:center;font-size:14px}
+input[type=color]{width:44px;height:44px;border:0;padding:0;background:none}
+#state{font-size:14px;color:var(--mute);padding:6px 16px 10px;background:var(--soft)}
+h2{font:900 20px/1.3 "Zen Maru Gothic",sans-serif;margin:0 0 10px}
+.panel section{margin-bottom:22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{display:flex;align-items:center;gap:6px}
+.chips button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.chips svg{width:22px;height:22px;fill:currentColor}
+.preset{font-weight:700}
+.sl{display:grid;grid-template-columns:7em minmax(0,1fr) 3em;gap:10px;align-items:center;margin-bottom:6px}
+.sl input{width:100%;accent-color:var(--blue);height:44px}
+.sl output{font-size:14px;text-align:right;color:var(--mute)}
+.note{font-size:14px;color:var(--mute);margin:6px 0 0}
+.chk{display:flex;flex-wrap:wrap;gap:8px}
+.chk label{display:flex;gap:8px;align-items:center;min-height:44px;padding:0 14px;border:2px solid var(--line);border-radius:12px}
+.chk input{width:20px;height:20px;accent-color:var(--blue)}
+.gridband{background:var(--soft)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px}
+#grid button{padding:4px;display:flex;flex-direction:column;align-items:center;gap:0;background:#fff;color:#111;border-color:var(--line);position:relative}
+#grid canvas{width:100%;aspect-ratio:1;display:block}
+#grid span{font-size:13px;color:#555}
+#grid button.hand::after{content:"";position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--blue)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.steps div{border-top:6px solid var(--blue);padding-top:10px}
+.steps b{display:block;font-size:18px}
+/* editor */
+#ed{position:fixed;inset:0;background:rgba(5,10,40,.72);display:none;align-items:center;justify-content:center;padding:12px;z-index:9}
+#ed.on{display:flex}
+.box{background:var(--bg);color:var(--ink);border-radius:20px;padding:16px;width:min(560px,100%);max-height:100%;overflow:auto}
+.box h3{margin:0 0 8px;font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#ec{width:100%;aspect-ratio:1;display:block;background:#fff;border-radius:12px;touch-action:none;cursor:crosshair}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.row .sp{flex:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div><h1>アートフォント工房</h1><p>飾りの形で文字を組み立てて、自分だけのフォントを作ります。</p></div>
+  <div class="dl">
+    <label for="fname">フォント名（英数字）</label>
+    <input id="fname" maxlength="28" autocomplete="off">
+    <button id="save" class="big">フォントを保存 (.otf)</button>
+    <div id="msg" role="status"></div>
+  </div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <div>
+    <div class="stage">
+      <div id="pv">あいうえお<br>Art Font 123</div>
+      <div class="pvbar">
+        <input id="txt" aria-label="試し書きの文章" value="あいうえお Art Font 123">
+        <label>大きさ <input id="pvs" type="range" min="32" max="180" value="96"></label>
+        <label>文字色 <input id="col" type="color" value="#111522"></label>
+        <label>背景 <input id="bgc" type="color" value="#ffffff"></label>
+      </div>
+      <div id="state">準備中…</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <section><h2>おすすめスタイル</h2><div class="chips" id="presets"></div></section>
+    <section><h2>もとにする字体</h2><div class="chips" id="bases"></div></section>
+    <section><h2>飾りの形</h2><div class="chips" id="shapes"></div>
+      <p class="note">筆・ペン・リボンは手書きした文字だけに効きます（手書きしていない文字はドット表示）。</p></section>
+    <section><h2>調整</h2>
+      <div class="sl"><label for="res">細かさ</label><input id="res" type="range" min="8" max="40" step="1"><output id="o_res"></output></div>
+      <div class="sl"><label for="size">粒の大きさ</label><input id="size" type="range" min="0.4" max="1.6" step="0.05"><output id="o_size"></output></div>
+      <div class="sl"><label for="jit">ゆらぎ</label><input id="jit" type="range" min="0" max="1" step="0.05"><output id="o_jit"></output></div>
+    </section>
+    <section><h2>入れる文字</h2>
+      <div class="chk">
+        <label><input type="checkbox" id="s_latin">英数字</label>
+        <label><input type="checkbox" id="s_hira">ひらがな</label>
+        <label><input type="checkbox" id="s_kata">カタカナ</label>
+      </div>
+      <p class="note">入れていない文字（漢字など）は、ふつうの字体で表示されます。</p>
+    </section>
+  </div>
+</div></main>
+
+<section class="band gridband"><div class="wrap">
+  <h2>文字一覧</h2>
+  <p class="note" style="margin:0 0 12px">文字を押すと、その文字だけ手書きで描き直せます。青い点は手書きした文字です。</p>
+  <div id="grid"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>できたフォントの使い方</h2>
+  <div class="steps">
+    <div><b>1. 保存する</b>上の「フォントを保存」を押すと、.otf ファイルがダウンロードされます。</div>
+    <div><b>2. パソコンに入れる</b>Windows はファイルを右クリック →「インストール」。Mac はダブルクリック →「インストール」。</div>
+    <div><b>3. 使う</b>Word・PowerPoint・Canva などのフォント一覧から、つけた名前を選びます。</div>
+  </div>
+  <p class="note">もとにする字体は Google Fonts のフリーフォント（OFL ライセンス）です。作ったフォントは個人でも仕事でも使えます。作業内容はこのブラウザに自動で残ります。</p>
+</div></section>
+
+<div id="ed" role="dialog" aria-modal="true" aria-labelledby="et">
+  <div class="box">
+    <h3><span id="et">手書き</span><button id="ex" aria-label="閉じる">完了</button></h3>
+    <canvas id="ec" width="1000" height="1000"></canvas>
+    <p class="note">うすい見本をなぞるように描いてください。描いた線に今の飾りがつきます。</p>
+    <div class="row">
+      <button id="eprev">← 前</button><button id="enext">次 →</button><span class="sp"></span>
+      <button id="eundo">1つ戻す</button><button id="eclr">自動にもどす</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/opentype.js/1.3.4/opentype.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>String.fromCodePoint(a+i));
+const SETS={
+  hira:[...range(0x3041,0x3094),'ー','、','。','！','？','「','」','・'],
+  kata:[...range(0x30a1,0x30f4),'ー','、','。'],
+  latin:range(0x21,0x7e)
+};
+const BASES=[
+  {id:'dela',name:'太ゴシック',fam:'"Dela Gothic One"',w:400},
+  {id:'maru',name:'丸ゴシック',fam:'"Zen Maru Gothic"',w:900},
+  {id:'mincho',name:'明朝',fam:'"Shippori Mincho B1"',w:800},
+  {id:'yusei',name:'マジック書き',fam:'"Yusei Magic"',w:400},
+  {id:'pop',name:'ポップ手書き',fam:'"Hachi Maru Pop"',w:400}
+];
+const ring=(r,n,cx=0,cy=0)=>Array.from({length:n},(_,i)=>{const a=i/n*2*Math.PI;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r]});
+const UNIT={
+  circle:[ring(1,18)],
+  star:[Array.from({length:10},(_,i)=>{const a=Math.PI/2+i*Math.PI/5,r=i%2?.45:1;return[Math.cos(a)*r,Math.sin(a)*r]})],
+  heart:[Array.from({length:32},(_,i)=>{const t=i/32*2*Math.PI;return[16*Math.sin(t)**3/17,(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/17+.12]})],
+  diamond:[[[0,1],[-.72,0],[0,-1],[.72,0]]],
+  square:[[[-.9,-.9],[.9,-.9],[.9,.9],[-.9,.9]]],
+  flower:[...[0,1,2,3,4].map(k=>{const a=Math.PI/2+k*2*Math.PI/5;return ring(.46,14,Math.cos(a)*.55,Math.sin(a)*.55)}),ring(.4,14)],
+  cross:[(w=>[[-w,-1],[w,-1],[w,-w],[1,-w],[1,w],[w,w],[w,1],[-w,1],[-w,w],[-1,w],[-1,-w],[-w,-w]])(.34)]
+};
+const SHAPES=[['circle','水玉'],['star','星'],['heart','ハート'],['flower','花'],['diamond','ひし形'],['square','モザイク'],['cross','十字'],['pen','ペン'],['brush','筆'],['ribbon','リボン']];
+const LINES=new Set(['pen','brush','ribbon']);
+const PRESETS=[
+  ['水玉ポップ',{shape:'circle',base:'dela',res:20,size:.95,jit:0}],
+  ['星くず',{shape:'star',base:'maru',res:26,size:1.35,jit:.6}],
+  ['ハート',{shape:'heart',base:'dela',res:17,size:1.05,jit:.15}],
+  ['お花畑',{shape:'flower',base:'maru',res:16,size:1.1,jit:.45}],
+  ['レトロドット',{shape:'square',base:'dela',res:13,size:.9,jit:0}],
+  ['きらきら十字',{shape:'cross',base:'mincho',res:24,size:1.2,jit:.5}],
+  ['手書き筆',{shape:'brush',base:'yusei',res:18,size:1,jit:.1}]
+];
+const DEF={name:'MyArtFont',shape:'circle',base:'dela',res:20,size:.95,jit:0,sets:{latin:true,hira:true,kata:false},strokes:{},txt:'あいうえお Art Font 123',pvs:96,col:'#111522',bgc:'#ffffff'};
+let S;
+
+/* ---------- geometry ---------- */
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function place(name,cx,cy,r,rot){const c=Math.cos(rot),s=Math.sin(rot);return UNIT[name].map(p=>p.map(([x,y])=>[cx+(x*c-y*s)*r,cy+(x*s+y*c)*r]))}
+function jitShape(out,name,x,y,r,R,j,cs){
+  const a=R(),b=R(),c=R(),d=R();
+  out.push(...place(name,x+(c-.5)*cs*.9*j,y+(d-.5)*cs*.9*j,r*(1+(b-.5)*1.1*j),(a-.5)*2*Math.PI*j));
+}
+function resample(pts,d){
+  if(pts.length<2)return pts.slice();
+  const out=[pts[0]];let carry=0;
+  for(let i=1;i<pts.length;i++){
+    let [x0,y0]=pts[i-1];const [x1,y1]=pts[i];const L=Math.hypot(x1-x0,y1-y0);let t=d-carry;
+    while(t<=L){out.push([x0+(x1-x0)*t/L,y0+(y1-y0)*t/L]);t+=d}
+    carry=L-(t-d);
+  }
+  const l=pts[pts.length-1],o=out[out.length-1];if(Math.hypot(l[0]-o[0],l[1]-o[1])>d*.3)out.push(l);
+  return out;
+}
+function quad(p,q,wp,wq){const dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
+  return[[p[0]+nx*wp/2,p[1]+ny*wp/2],[q[0]+nx*wq/2,q[1]+ny*wq/2],[q[0]-nx*wq/2,q[1]-ny*wq/2],[p[0]-nx*wp/2,p[1]-ny*wp/2]]}
+function handPolys(strokes,R){
+  const out=[],cs=1000/S.res,j=S.jit;
+  if(!LINES.has(S.shape)){
+    for(const st of strokes)for(const [x,y] of resample(st,cs))jitShape(out,S.shape,x,y,cs/2*S.size*1.1,R,j,cs);
+    return out;
+  }
+  const w=Math.max(18,cs*S.size*1.1);
+  for(const st of strokes){
+    const ph=[R()*6.3,R()*6.3],k=.004+R()*.004;
+    const pts=resample(st,10).map(([x,y],i)=>[x+Math.sin(i*10*k+ph[0])*w*.7*j,y+Math.sin(i*10*k+ph[1])*w*.7*j]);
+    const n=pts.length;
+    if(S.shape==='ribbon'){
+      const nv=[Math.cos(Math.PI/4)*w*.75,Math.sin(Math.PI/4)*w*.75];
+      if(n===1)out.push(...place('diamond',pts[0][0],pts[0][1],w*.6,Math.PI/4));
+      for(let i=1;i<n;i++){const p=pts[i-1],q=pts[i];out.push([[p[0]+nv[0],p[1]+nv[1]],[q[0]+nv[0],q[1]+nv[1]],[q[0]-nv[0],q[1]-nv[1]],[p[0]-nv[0],p[1]-nv[1]]])}
+    }else{
+      const W=pts.map((_,i)=>S.shape==='brush'?w*1.3*(.18+.82*Math.sin(Math.PI*(n>1?i/(n-1):.5))):w);
+      pts.forEach((p,i)=>{out.push(ring(W[i]/2,12,p[0],p[1]));if(i)out.push(quad(pts[i-1],p,W[i-1],W[i]))});
+    }
+  }
+  return out;
+}
+/* sample base font into a grid */
+const sc=document.createElement('canvas');sc.width=sc.height=256;
+const sx=sc.getContext('2d',{willReadFrequently:true});
+const cellCache=new Map();
+function cells(ch){
+  const b=BASES.find(b=>b.id===S.base)||BASES[0],key=b.id+'|'+S.res+'|'+ch;
+  if(cellCache.has(key))return cellCache.get(key);
+  const N=256,n=S.res,cp=N/n;
+  sx.clearRect(0,0,N,N);sx.fillStyle='#000';sx.textAlign='center';sx.textBaseline='alphabetic';
+  sx.font=`${b.w} ${N*.9}px ${b.fam},sans-serif`;sx.fillText(ch,N/2,N*.84);
+  const d=sx.getImageData(0,0,N,N).data,out=[];
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+    let on=0,tot=0;
+    for(let y=Math.floor(j*cp);y<Math.floor((j+1)*cp);y+=2)for(let x=Math.floor(i*cp);x<Math.floor((i+1)*cp);x+=2){tot++;if(d[(y*N+x)*4+3]>110)on++}
+    if(tot&&on/tot>.42)out.push([(i+.5)*1000/n,880-(j+.5)*1000/n]);
+  }
+  cellCache.set(key,out);return out;
+}
+function orient(polys){
+  const o=[];
+  for(const p of polys){let a=0;for(let i=0;i<p.length;i++){const q=p[(i+1)%p.length];a+=p[i][0]*q[1]-q[0]*p[i][1]}
+    if(Math.abs(a)<2)continue;o.push(a<0?p.slice().reverse():p)}
+  return o;
+}
+function glyph(ch){
+  const cp=ch.codePointAt(0),R=rng(cp*7919+13),st=S.strokes[ch];
+  let polys;
+  if(st&&st.length)polys=handPolys(st,R);
+  else{const cs=1000/S.res,shp=LINES.has(S.shape)?'square':S.shape;polys=[];
+    for(const [x,y] of cells(ch))jitShape(polys,shp,x,y,cs/2*S.size,R,S.jit,cs)}
+  polys=orient(polys);
+  let adv=1000;
+  if(cp<0x3000){
+    let mn=1e9,mx=-1e9;for(const p of polys)for(const [x] of p){if(x<mn)mn=x;if(x>mx)mx=x}
+    if(mn>mx)adv=500;else{const dx=60-mn;polys=polys.map(p=>p.map(([x,y])=>[x+dx,y]));adv=Math.round(mx-mn+120)}
+  }
+  return{polys,adv};
+}
+function drawPolys(ctx,polys,s,ox,color){
+  ctx.fillStyle=color;ctx.beginPath();
+  for(const p of polys){p.forEach(([x,y],i)=>i?ctx.lineTo(ox+x*s,(880-y)*s):ctx.moveTo(ox+x*s,(880-y)*s));ctx.closePath()}
+  ctx.fill('nonzero');
+}
+
+/* ---------- build ---------- */
+let gen=0,G=new Map(),lastBuf=null,ffCur=null,timer=0;
+const chars=()=>Object.keys(SETS).filter(k=>S.sets[k]).flatMap(k=>SETS[k]).filter((c,i,a)=>a.indexOf(c)===i);
+const famName=()=>(S.name||'').replace(/[^A-Za-z0-9 ]/g,'').trim()||'MyArtFont';
+async function ensureBase(){
+  const b=BASES.find(b=>b.id===S.base)||BASES[0];
+  try{await Promise.race([document.fonts.load(`${b.w} 64px ${b.fam}`,chars().join('')),new Promise(r=>setTimeout(r,6000))])}catch(e){}
+}
+function schedule(full){clearTimeout(timer);$('state').textContent='作成中…';timer=setTimeout(()=>build(full),180);saveLS()}
+async function build(){
+  const my=++gen;await ensureBase();if(my!==gen)return;
+  G=new Map();for(const c of chars())G.set(c,glyph(c));
+  drawGrid();
+  if(!window.opentype){$('state').textContent='フォント部品を読み込めませんでした。ページを開き直してください。';return}
+  await new Promise(r=>setTimeout(r));if(my!==gen)return;
+  const mk=(name,unicode,adv,polys)=>{const p=new opentype.Path();
+    for(const q of polys){q.forEach(([x,y],i)=>i?p.lineTo(Math.round(x),Math.round(y)):p.moveTo(Math.round(x),Math.round(y)));p.close()}
+    return new opentype.Glyph({name,unicode,advanceWidth:adv,path:p})};
+  const gl=[mk('.notdef',undefined,500,[]),mk('space',32,320,[]),mk('uni3000',0x3000,1000,[])];
+  for(const [c,g] of G){const cp=c.codePointAt(0);gl.push(mk('uni'+cp.toString(16).toUpperCase().padStart(4,'0'),cp,g.adv,g.polys))}
+  const font=new opentype.Font({familyName:famName(),styleName:'Regular',unitsPerEm:1000,ascender:880,descender:-120,glyphs:gl});
+  const buf=font.toArrayBuffer();if(my!==gen)return;
+  lastBuf=buf;
+  const ff=new FontFace('AFPreview'+my,buf.slice(0));
+  try{await ff.load();if(my!==gen)return;document.fonts.add(ff);if(ffCur)document.fonts.delete(ffCur);ffCur=ff;
+    $('pv').style.fontFamily=`AFPreview${my},"Zen Maru Gothic",sans-serif`}catch(e){}
+  const hand=Object.keys(S.strokes).filter(c=>S.strokes[c].length&&G.has(c)).length;
+  $('state').textContent=`${G.size}文字のフォントができました（手書き ${hand}文字・${Math.round(buf.byteLength/1024)}KB）`;
+}
+
+/* ---------- grid ---------- */
+let gridKey='';
+function drawGrid(){
+  const cs=chars(),k=cs.join('');
+  if(k!==gridKey){gridKey=k;
+    $('grid').innerHTML=cs.map((c,i)=>`<button data-i="${i}" aria-label="${c} を手書きする"><canvas width="128" height="128"></canvas><span>${c}</span></button>`).join('')}
+  [...$('grid').children].forEach((b,i)=>{const c=cs[i],g=G.get(c),cv=b.firstChild,x=cv.getContext('2d');
+    x.clearRect(0,0,128,128);const s=128/1000;drawPolys(x,g.polys,s,(1000-g.adv)/2*s,'#111522');
+    b.classList.toggle('hand',!!(S.strokes[c]&&S.strokes[c].length))});
+}
+$('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openEd(+b.dataset.i)});
+
+/* ---------- editor ---------- */
+const ec=$('ec'),ex=ec.getContext('2d');let ei=0,cur=null;
+const eChar=()=>chars()[ei];
+function drawEd(){
+  const c=eChar(),b=BASES.find(b=>b.id===S.base)||BASES[0];
+  ex.clearRect(0,0,1000,1000);
+  ex.strokeStyle='#dfe3f3';ex.lineWidth=2;
+  for(const y of [120,880])
+    {ex.beginPath();ex.moveTo(0,y);ex.lineTo(1000,y);ex.stroke()}
+  ex.beginPath();ex.moveTo(500,0);ex.lineTo(500,1000);ex.stroke();
+  ex.fillStyle='rgba(29,59,209,.10)';ex.textAlign='center';ex.textBaseline='alphabetic';
+  ex.font=`${b.w} 900px ${b.fam},sans-serif`;ex.fillText(c,500,840);
+  const st=S.strokes[c]||[];
+  if(st.length)drawPolys(ex,orient(handPolys(st,rng(c.codePointAt(0)*7919+13))),1,0,'#111522');
+  if(cur&&cur.length>1){ex.strokeStyle='#ff3d6e';ex.lineWidth=6;ex.lineCap=ex.lineJoin='round';ex.beginPath();
+    cur.forEach(([x,y],i)=>i?ex.lineTo(x,880-y):ex.moveTo(x,880-y));ex.stroke()}
+  $('et').textContent=`「${c}」を手書き`;
+}
+function openEd(i){ei=i;$('ed').classList.add('on');drawEd();$('ex').focus()}
+function closeEd(){$('ed').classList.remove('on');schedule()}
+const pt=e=>{const r=ec.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*1000),Math.round(880-(e.clientY-r.top)/r.height*1000)]};
+ec.addEventListener('pointerdown',e=>{ec.setPointerCapture(e.pointerId);cur=[pt(e)];drawEd()});
+ec.addEventListener('pointermove',e=>{if(!cur)return;const p=pt(e),l=cur[cur.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])>6){cur.push(p);drawEd()}});
+const endStroke=()=>{if(!cur)return;const c=eChar();(S.strokes[c]=S.strokes[c]||[]).push(cur);cur=null;drawEd();saveLS()};
+ec.addEventListener('pointerup',endStroke);ec.addEventListener('pointercancel',endStroke);
+$('eundo').onclick=()=>{const st=S.strokes[eChar()];if(st&&st.length){st.pop();if(!st.length)delete S.strokes[eChar()];drawEd();saveLS()}};
+$('eclr').onclick=()=>{delete S.strokes[eChar()];drawEd();saveLS()};
+$('eprev').onclick=()=>{ei=(ei-1+chars().length)%chars().length;drawEd()};
+$('enext').onclick=()=>{ei=(ei+1)%chars().length;drawEd()};
+$('ex').onclick=closeEd;
+$('ed').addEventListener('click',e=>{if(e.target.id==='ed')closeEd()});
+addEventListener('keydown',e=>{if(!$('ed').classList.contains('on'))return;
+  if(e.key==='Escape')closeEd();else if(e.key==='ArrowLeft')$('eprev').click();else if(e.key==='ArrowRight')$('enext').click();
+  else if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();$('eundo').click()}});
+
+/* ---------- controls ---------- */
+const icon=n=>{
+  if(LINES.has(n))return`<svg viewBox="0 0 24 24"><path d="${n==='pen'?'M3 17C7 5 12 19 21 7':n==='brush'?'M3 18C8 4 13 20 21 6':'M3 16L7 12L13 18L21 8'}" fill="none" stroke="currentColor" stroke-width="${n==='pen'?3:n==='brush'?4:3.5}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  return`<svg viewBox="-1.1 -1.1 2.2 2.2"><path d="${UNIT[n].map(p=>'M'+p.map(([x,y])=>x.toFixed(2)+' '+(-y).toFixed(2)).join('L')+'Z').join('')}"/></svg>`};
+$('shapes').innerHTML=SHAPES.map(([k,n])=>`<button data-k="${k}">${icon(k)}${n}</button>`).join('');
+$('bases').innerHTML=BASES.map(b=>`<button data-k="${b.id}" style="font-family:${b.fam.replace(/"/g,"'")},sans-serif;font-weight:${b.w}">${b.name}</button>`).join('');
+$('presets').innerHTML=PRESETS.map(([n],i)=>`<button class="preset" data-i="${i}">${n}</button>`).join('');
+const fmt={res:v=>v,size:v=>(+v).toFixed(2),jit:v=>Math.round(v*100)+'%'};
+function sync(){
+  for(const id of ['shapes','bases'])for(const b of $(id).children)b.setAttribute('aria-pressed',b.dataset.k===(id==='shapes'?S.shape:S.base));
+  for(const k of ['res','size','jit']){$(k).value=S[k];$('o_'+k).textContent=fmt[k](S[k])}
+  for(const k of ['latin','hira','kata'])$('s_'+k).checked=!!S.sets[k];
+  $('fname').value=S.name;$('txt').value=S.txt;$('pvs').value=S.pvs;$('col').value=S.col;$('bgc').value=S.bgc;pvStyle();
+}
+function pvStyle(){const p=$('pv');p.textContent='';S.txt.split(/\n/).forEach((l,i)=>{if(i)p.append(document.createElement('br'));p.append(l)});
+  p.style.fontSize=S.pvs+'px';p.style.color=S.col;p.style.background=S.bgc}
+$('shapes').onclick=e=>{const b=e.target.closest('button');if(b){S.shape=b.dataset.k;sync();schedule()}};
+$('bases').onclick=e=>{const b=e.target.closest('button');if(b){S.base=b.dataset.k;sync();schedule()}};
+$('presets').onclick=e=>{const b=e.target.closest('button');if(b){Object.assign(S,PRESETS[b.dataset.i][1]);sync();schedule()}};
+for(const k of ['res','size','jit'])$(k).addEventListener('input',()=>{S[k]=+$(k).value;$('o_'+k).textContent=fmt[k](S[k]);schedule()});
+for(const k of ['latin','hira','kata'])$('s_'+k).addEventListener('change',()=>{S.sets[k]=$('s_'+k).checked;if(!chars().length){S.sets[k]=true;$('s_'+k).checked=true}schedule()});
+$('fname').addEventListener('input',()=>{S.name=$('fname').value;schedule()});
+$('txt').addEventListener('input',()=>{S.txt=$('txt').value;pvStyle();saveLS()});
+for(const k of ['pvs','col','bgc'])$(k).addEventListener('input',()=>{S[k]=$(k).value;pvStyle();saveLS()});
+
+/* ---------- save file ---------- */
+let dl=null;
+try{window.claude?.use?.('downloads').then(x=>{dl=x}).catch(()=>{})}catch(e){}
+$('save').onclick=async()=>{
+  const m=$('msg');
+  if(!lastBuf){m.textContent='まだ作成中です。少し待ってからもう一度押してください。';return}
+  if(!dl){m.textContent='この画面からは保存できません。claude.ai でこのページを開いて保存してください。';return}
+  try{await dl.save({filename:famName().replace(/ /g,'')+'.otf',data:lastBuf.slice(0)});m.textContent='保存しました。下の「使い方」を見てパソコンに入れてください。'}
+  catch(e){m.textContent=e&&e.code==='declined'?'保存を取りやめました。':'保存できませんでした（'+(e&&e.code||'エラー')+'）。'}
+};
+
+/* ---------- persistence ---------- */
+let lsT=0;
+function saveLS(){clearTimeout(lsT);lsT=setTimeout(()=>{try{localStorage.setItem('artfont-v1',JSON.stringify(S))}catch(e){}},300)}
+function loadLS(){try{return JSON.parse(localStorage.getItem('artfont-v1')||'null')}catch(e){return null}}
+function start(d){
+  const src=d&&d.shape?d:loadLS()||{};
+  S=Object.assign(JSON.parse(JSON.stringify(DEF)),src);S.sets=Object.assign({},DEF.sets,src.sets||{});S.strokes=src.strokes||{};
+  sync();build();
+  window.claude?.hot?.snapshot?.(()=>S);
+}
+const h=window.claude?.hot;
+if(h&&h.ready)h.ready(d=>start(d));else start(null);
+}
+</script>
+</body>
+</html>
