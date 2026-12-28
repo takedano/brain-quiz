@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>波乗りゲーム制作コンセプト</title>
+<meta name="claude:search" content="30秒の波乗りゲームの制作コンセプト書。何を、誰のために、なぜ作るのか、どうなれば完成かを、夕焼けの海の図解と30秒の気持ちの曲線、完了条件の一覧で説明する企画書。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#06233f);--ink:light-dark(#0a2a4a,#eef6fb);--sea:#07508f;--sun:#ff7a4d;--soft:light-dark(#dff1f7,#0b3a63)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.75 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
+h1{word-break:keep-all;font-size:clamp(32px,6vw,52px);line-height:1.2;margin:0;font-weight:900;text-wrap:balance}h2{font-size:clamp(24px,3.6vw,34px);line-height:1.3;margin:0 0 20px;font-weight:900}
+h3{margin:0 0 4px;font-size:19px}p{margin:0;max-width:42em}
+.band{padding:clamp(36px,5vw,64px) max(5vw,16px)}.in{max-width:1080px;margin:auto}
+header{background:var(--sea);color:#fff;position:relative}header svg{display:block;width:100%;height:clamp(230px,40vw,400px)}header .in{padding:0 max(5vw,16px) 40px}header p{margin-top:12px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:28px}
+.soft{background:var(--soft)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0;padding:0;list-style:none}
+.steps li{background:var(--sea);color:#fff;padding:18px 30px 18px 34px;clip-path:polygon(0 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,0 100%,22px 50%)}
+.steps li:last-child{background:#b93a14}.steps b{display:block;font-size:18px;line-height:1.4}
+@media(max-width:720px){.steps{grid-template-columns:1fr}.steps li{clip-path:polygon(0 0,50% 14px,100% 0,100% calc(100% - 14px),50% 100%,0 calc(100% - 14px));padding:26px 24px}}
+.chart{overflow-x:auto}.chart svg{min-width:640px;width:100%;display:block}
+.chk{list-style:none;margin:0;padding:0}.chk li{padding:12px 0 12px 38px;position:relative;border-bottom:1px solid color-mix(in srgb,var(--ink) 22%,transparent)}
+.chk li::before{content:"";position:absolute;left:4px;top:18px;width:18px;height:18px;border:2.5px solid var(--sun);border-radius:5px}
+small{font-size:14px}
+.done li::before{background:var(--sun);content:"✓";color:#3b1002;font:900 15px/14px sans-serif;text-align:center}
+@media(max-width:720px){.chart svg{min-width:0}.chart text{font-size:32px}.chart .o{display:none}.chart .e{text-anchor:end;transform:translate(110px,75px)}.chart .e2{transform:translate(110px,92px)}}
+</style></head><body>
+<header><svg viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid slice" aria-label="波のトンネルの先に夕日が見える絵" role="img">
+<defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#5b4f8f"/><stop offset=".55" stop-color="#f0785a"/><stop offset="1" stop-color="#ffc56b"/></linearGradient><linearGradient id="w" x2="1" y2="1"><stop stop-color="#0a69ad"/><stop offset="1" stop-color="#063e76"/></linearGradient></defs>
+<rect width="1000" height="400" fill="url(#s)"/><circle cx="590" cy="236" r="46" fill="#ffe9a8"/><rect y="250" width="1000" height="150" fill="#1c6a9c"/><path d="M545 262h90l-14 8h-62zM530 280h120l-20 7h-80zM556 298h76l-10 6h-56z" fill="#ffcf85"/>
+<path d="M0 0H1000V230C960 90 800 30 640 48 430 70 330 170 372 262 410 340 560 372 1000 330V400H0Z" fill="url(#w)"/>
+<path d="M1000 230C960 90 800 30 640 48 430 70 330 170 372 262" fill="none" stroke="#eafcff" stroke-width="12" stroke-linecap="round" stroke-dasharray="60 14 110 10 30 16"/>
+<g fill="none" stroke="#38b7d6" stroke-width="6" stroke-linecap="round" opacity=".75"><path d="M330 290C250 180 360 40 600 14"/><path d="M280 330C150 190 280 20 480 -10"/><path d="M210 370C40 220 150 40 300 -10"/></g>
+<g transform="translate(560 318)"><path d="M-62 26C-20 40 40 34 74 8 40 14-20 18-62 26Z" fill="#fff3dc"/><path d="M-14 20-22-6-2-14 18-2 22 14" fill="none" stroke="#08213c" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M-2-14 8-44M6-40-24-30M8-40 40-50" fill="none" stroke="#08213c" stroke-width="12" stroke-linecap="round"/><circle cx="12" cy="-62" r="11" fill="#08213c"/></g></svg>
+<div class="in"><h1>30秒の波乗りで、<br>本物の海へ<wbr>行きたくさせる</h1><p>サーフィン教室の体験予約につなげる、スマホ用ミニゲームの制作コンセプトです。柳井弘幸さんの動画で紹介された依頼文と画面の説明をもとに、絵と遊びは新しく作っています。</p></div></header>
+<main>
+<section class="band"><div class="in g">
+<div><h3>何を作るか</h3><p>指1本を左右にすべらせるだけの、30秒の波乗りゲーム。青い波のトンネルを走り、最後は一面の夕焼けに抜けます。</p></div>
+<div><h3>誰のためか</h3><p>遊ぶのは、海に興味はあるけれど「怖そう、難しそう」で止まっている未経験の人。使うのは、その人に来てほしいサーフィン教室です。</p></div>
+<div><h3>なぜ作るか</h3><p>案内文は、良さが伝わる前に流されます。先に「気持ちいい」を味わってもらえば、説明より早く「やってみたい」が生まれるからです。</p></div>
+</div></section>
+<section class="band soft"><div class="in"><h2>お客様の動きは4歩だけ</h2><ol class="steps"><li><b>手が止まる</b>波と夕日の画面</li><li><b>触ってみる</b>ボタン1つで開始</li><li><b>気持ちよくなる</b>30秒で夕焼けへ</li><li><b>予約する</b>押すボタンは1つ</li></ol></div></section>
+<section class="band"><div class="in"><h2>一番気持ちいい瞬間の直後に、予約を出す</h2><div class="chart"><svg viewBox="0 0 900 300" role="img" aria-label="30秒の気持ちの高まり。25秒でトンネルを抜けて頂点になり、30秒で予約画面が出る" font-family="inherit" fill="currentColor" font-size="16">
+<rect x="20" y="20" width="670" height="220" fill="#0a69ad" opacity=".2"/><rect x="690" y="20" width="130" height="220" fill="#ff7a4d" opacity=".4"/>
+<path d="M20 215C140 205 190 165 300 160S470 120 560 112 660 90 700 48 780 40 820 46" fill="none" stroke="#e5562a" stroke-width="7" stroke-linecap="round"/>
+<circle cx="705" cy="45" r="10" fill="#e5562a"/><circle cx="820" cy="46" r="10" fill="#e5562a"/>
+<text x="34" y="52">青い波のトンネル</text><text class="o" x="200" y="140">しずくを集める</text><text class="o" x="430" y="92">波が速くなる</text><text class="e" x="704" y="100">夕焼けに抜ける</text><text class="e e2" x="704" y="124">＝気持ちの頂点</text>
+<text x="20" y="270">0秒</text><text x="672" y="270">25秒</text><text x="790" y="270">30秒<tspan class="o"> 予約画面</tspan></text></svg></div></div></section>
+<section class="band soft"><div class="in"><h2>こうなれば完成</h2><div class="g">
+<div><h3>制作側で確かめる条件（確認済み）</h3><ul class="chk done"><li>ボタン1回で始まり、30秒で必ず終わる</li><li>操作は指1本の左右だけ。失敗で中断しない</li><li>トンネルの先に、いつも夕日が見える</li><li>夕日が白く飛ばず、丸い形と夕焼け色が残る</li><li>終わりの画面は、点数・「次は、本物の海で」・体験予約の3つだけ</li><li>スマホとパソコンの両方の画面サイズで、表示が崩れずエラーも出ない</li></ul></div>
+<div><h3>人に遊んでもらって確かめる評価（これから）</h3><ul class="chk"><li>5人中4人が、説明なしで遊び始められる</li><li>5人中4人が、最後まで遊ぶ</li><li>5人中3人が「海に行ってみたい」と答える</li><li>5人中2人が、予約ボタンを押す</li></ul><p style="margin-top:16px"><small>制作側の条件がすべて満たされたら「制作完了」、遊んだ人の評価も満たされたら「お客様に出してよい」と判断します。人数は、この企画で決めた目標です。</small></p></div>
+</div></div></section>
+<section class="band"><div class="in g"><div><h3>作らないもの</h3><p>ステージ選び、会員登録、順位表、複雑な技。30秒の気持ちよさと予約の間に、余計なものを置きません。</p></div><div><h3>別のお仕事に変えるなら</h3><p>スキー場は雪山、釣り堀は大物との引っ張り合い。「一番笑顔になる瞬間 → 予約」の順番はそのまま使えます。</p></div></div></section>
+</main></body></html>
